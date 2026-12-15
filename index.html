@@ -505,6 +505,41 @@
   .reader .refs p { text-align: left; hyphens: manual; }
   .reader figure img { margin-inline: auto; }
   .reader-end { justify-content: center; }
+
+  /* Menu do e-mail (computador) */
+  .email-menu { position: relative; display: inline-block; }
+  .email-options[hidden] { display: none; }
+  .email-options {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    max-width: 90vw;
+    padding: 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  }
+  .email-options a, .email-options button {
+    display: block;
+    padding: 0.7rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .email-options a:hover, .email-options button:hover { background: var(--green-soft); }
+  @media (hover: hover) and (pointer: fine) { #contato { padding-bottom: 11rem; } }
 </style>
 </head>
 <body>
@@ -643,7 +678,14 @@
       <div class="contact-links">
         <a class="btn btn-primary" href="https://wa.me/5599984513413" target="_blank" rel="noopener">WhatsApp</a>
         <a class="btn btn-ghost" href="https://instagram.com/gusttavoleon" target="_blank" rel="noopener">Instagram</a>
-        <a class="btn btn-ghost" href="mailto:gusttavoleon123@gmail.com">E-mail</a>
+        <span class="email-menu">
+          <a class="btn btn-ghost" id="email-btn" href="mailto:gusttavoleon123@gmail.com?subject=Contato%20pelo%20portf%C3%B3lio">E-mail</a>
+          <span class="email-options" id="email-options" hidden>
+            <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=gusttavoleon123@gmail.com&amp;su=Contato%20pelo%20portf%C3%B3lio" target="_blank" rel="noopener">Abrir no Gmail</a>
+            <a href="mailto:gusttavoleon123@gmail.com?subject=Contato%20pelo%20portf%C3%B3lio">Abrir no aplicativo de e-mail</a>
+            <button type="button" id="email-copy">Copiar endereço</button>
+          </span>
+        </span>
       </div>
     </div>
   </section>
@@ -748,6 +790,56 @@
 
   window.addEventListener("hashchange", route);
   route();
+})();
+</script>
+<script>
+(function () {
+  var btn = document.getElementById("email-btn");
+  var box = document.getElementById("email-options");
+  var copyBtn = document.getElementById("email-copy");
+  if (!btn || !box || !copyBtn) return;
+
+  var address = "gusttavoleon123@gmail.com";
+  var desktop = window.matchMedia("(hover: hover) and (pointer: fine)");
+  if (desktop.matches) { btn.setAttribute("aria-expanded", "false"); }
+
+  function close() { box.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+  function open() { box.hidden = false; btn.setAttribute("aria-expanded", "true"); }
+
+  btn.addEventListener("click", function (e) {
+    if (!desktop.matches) return;
+    e.preventDefault();
+    if (box.hidden) { open(); } else { close(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (!box.hidden && !e.target.closest(".email-menu")) close();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !box.hidden) { close(); btn.focus(); }
+  });
+
+  function fallbackCopy(text) {
+    var t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", "");
+    t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    t.remove();
+    return ok;
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var done = function (ok) {
+      copyBtn.textContent = ok ? "Endereço copiado" : "Não foi possível copiar";
+      setTimeout(function () { copyBtn.textContent = "Copiar endereço"; close(); }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(address).then(function () { done(true); }, function () { done(fallbackCopy(address)); });
+    } else {
+      done(fallbackCopy(address));
+    }
+  });
 })();
 </script>
 </body>
